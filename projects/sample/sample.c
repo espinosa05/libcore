@@ -9,6 +9,7 @@
 #include <core/wm.h>
 #include <core/wm_utils.h>
 #include <core/log.h>
+#include <core/math.h>
 
 static struct wm_window_info *window_settings_on_attach(BeEngine *be);
 static void window_settings_on_detach(BeEngine *be, struct wm_window_info *info);
@@ -73,16 +74,11 @@ enum cmp_ids {
     CMP_ID_POS, /* position */
     CMP_ID_ROT, /* rotation */
     CMP_ID_INR, /* inertia */
-    CMP_ID_AST, /* agent state */
+    CMP_ID_MSH, /* mesh */
 };
 
 enum entity_ids {
-    ENTITY_ID_MOVER,
-    ENTITY_ID_GRAVITY,
-    ENTITY_ID_INERTIA,
-
     ENTITY_ID_BLOCK,
-    ENTITY_ID_AGENT,
 };
 
 #define MAX_CMP_ID USZ(4096)
@@ -98,21 +94,17 @@ static void *be_sample_on_attach(BeEngine *be)
         BE_CMP_DESC_INIT(CMP_ID_ROT, Vec3f, MAX_CMP_ID),
         BE_CMP_DESC_INIT(CMP_ID_INR, f32,   MAX_CMP_ID),
         BE_CMP_DESC_INIT(CMP_ID_MSH, f32,   MAX_CMP_ID),
-        BE_CMP_DESC_INIT(CMP_ID_AST, u64,   MAX_CMP_ID),
     };
 
+#if 0
     BeEntityDescription entity_descs[] = {
         /* positional and physics entities */
-        BE_ENTITY_DESC_INIT(ENTITY_ID_MOVER,    mover,      BE_CMP_IDS(CMP_ID_ACC, CMP_ID_DIR, CMP_ID_POS, CMP_ID_ROT)),
-        BE_ENTITY_DESC_INIT(ENTITY_ID_GRAVITY,  garvity,    BE_CMP_IDS(CMP_ID_ACC, CMP_ID_DIR)),
-        BE_ENTITY_DESC_INIT(ENTITY_ID_INERTIA,  inertia,    BE_CMP_IDS(CMP_ID_ACC)),
-
-        BE_ENTITY_DESC_INIT(ENTITY_ID_BLOCK,    block,      BE_CMP_IDS(CMP_ID_ACC, CMP_ID_DIR, CMP_ID_POS, CMP_ID_ROT)),
-        BE_ENTITY_DESC_INIT(ENTITY_ID_AGENT,    agent,      BE_CMP_IDS(CMP_ID_AST)),
+        BE_ENTITY_DESC_INIT(ENTITY_ID_BLOCK, BE_SYSTEM_DESC(block), BE_CMP_IDS(CMP_ID_ACC, CMP_ID_DIR, CMP_ID_POS, CMP_ID_ROT)),
     };
+#endif
 
     for (usz i = 0; i < ARRAY_SIZE(cmp_descs); ++i) {
-        be_core_ad_component_type(be, core, cmp_descs[i]);
+        be_core_add_component_type(be, core, cmp_descs[i]);
     }
 
 

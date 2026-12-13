@@ -9,9 +9,7 @@
 #include <core/wm.h>
 #include <core/wm_utils.h>
 #include <core/log.h>
-
-#include "c_accel.h"
-#include "c_pos.h"
+#include <core/math.h>
 
 static struct wm_window_info *window_settings_on_attach(BeEngine *be);
 static void window_settings_on_detach(BeEngine *be, struct wm_window_info *info);
@@ -39,8 +37,8 @@ void be_app_entry(BeEngine *be, struct cli_args args)
 
 static struct wm_window_info *window_settings_on_attach(BeEngine *be)
 {
-    struct wm_window_info *info = be_alloc_perm(be, sizeof(*info), 1);
-    info->title     = "title";
+    struct wm_window_info *info = be_alloc_tran(be, sizeof(*info), 1);
+    info->title     = "sample project";
     info->width     = 1200;
     info->height    = 720;
     info->x_pos     = X_POS_CENTERED;
@@ -58,7 +56,7 @@ static void window_settings_on_detach(BeEngine *be, struct wm_window_info *info)
 
 static BeCoreInfo *core_info_on_attach(BeEngine *be)
 {
-    BeCoreInfo *core_info = be_alloc_perm(be, sizeof(*core_info), 1);
+    BeCoreInfo *core_info = be_alloc_tran(be, sizeof(*core_info), 1);
     core_info->max_cmp_types = 512;
 
     return core_info;
@@ -70,23 +68,45 @@ static void core_info_on_detach(BeEngine *be, BeCoreInfo *info)
     UNUSED(info);
 }
 
+enum cmp_ids {
+    CMP_ID_DIR, /* direction */
+    CMP_ID_ACC, /* acceleration */
+    CMP_ID_POS, /* position */
+    CMP_ID_ROT, /* rotation */
+    CMP_ID_INR, /* inertia */
+    CMP_ID_MSH, /* mesh */
+};
+
+enum entity_ids {
+    ENTITY_ID_BLOCK,
+};
+
 #define MAX_CMP_ID USZ(4096)
 static void *be_sample_on_attach(BeEngine *be)
 {
     BeLayer *core_layer = be_get_layer_by_name(be, "be_core");
     BeCore *core = core_layer->context;
 
-    /* register components */
-    BeComponentDescription sample_cmps[] = {
-        BE_CMP_DESC_INIT(Vec3,  accel,   MAX_CMP_ID, BE_NO_CMP_DEPS),
-        BE_CMP_DESC_INIT(Vec3,  dir,     MAX_CMP_ID, BE_NO_CMP_DEPS),
-        BE_CMP_DESC_INIT(Vec3,  rot,     MAX_CMP_ID, BE_NO_CMP_DEPS),
-        BE_CMP_DESC_INIT(Vec3,  pos,     MAX_CMP_ID, BE_CMP_DEPS(CMP_ACCEL, CMP_DIR, CMP_ROT)),
+    BeComponentDescription cmp_descs[] = {
+        BE_CMP_DESC_INIT(CMP_ID_DIR, Vec3f, MAX_CMP_ID),
+        BE_CMP_DESC_INIT(CMP_ID_ACC, f32,   MAX_CMP_ID),
+        BE_CMP_DESC_INIT(CMP_ID_POS, Vec3f, MAX_CMP_ID),
+        BE_CMP_DESC_INIT(CMP_ID_ROT, Vec3f, MAX_CMP_ID),
+        BE_CMP_DESC_INIT(CMP_ID_INR, f32,   MAX_CMP_ID),
+        BE_CMP_DESC_INIT(CMP_ID_MSH, f32,   MAX_CMP_ID),
     };
 
-    for (usz i = 0; i < ARRAY_SIZE(sample_cmps); ++i) {
-        be_core_add_component_type(be, core, sample_cmps[i]);
+#if 0
+    BeEntityDescription entity_descs[] = {
+        /* positional and physics entities */
+        BE_ENTITY_DESC_INIT(ENTITY_ID_BLOCK, BE_SYSTEM_DESC(block), BE_CMP_IDS(CMP_ID_ACC, CMP_ID_DIR, CMP_ID_POS, CMP_ID_ROT)),
+    };
+#endif
+
+    for (usz i = 0; i < ARRAY_SIZE(cmp_descs); ++i) {
+        be_core_add_component_type(be, core, cmp_descs[i]);
     }
+
 
     return NULL;
 }

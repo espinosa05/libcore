@@ -14,9 +14,7 @@ typedef struct {
 
 typedef void (*NttComponentBehaviour) (NttComponentGenericArray array);
 typedef struct {
-    NttComponentBehaviour init_behaviour;
-    NttComponentBehaviour update_behaviour;
-    NttComponentBehaviour cleanup_behaviour;
+    usz id;
     NttComponentGenericArray array;
 } NttComponentHeader;
 
@@ -37,10 +35,7 @@ void ntt_component_header_list_append(NttComponentHeaderList *list, NttComponent
 void ntt_component_header_list_remove(NttComponentHeaderList *list, NttComponentHeaderListNode *node_ref);
 void ntt_component_header_list_get_node(NttComponentHeaderList *list, usz index, NttComponentHeaderListNode *node_ref);
 
-typedef struct {
-    NttComponentBehaviour init_behaviour;
-    NttComponentBehaviour update_behaviour;
-    NttComponentBehaviour cleanup_behaviour;
-} NttComponentDescription;
+typedef void (*NttSystem) (NttComponentHeaderList *list);
+#define NTT_SYSTEM(p)   ((NttSystem)(p))
 
 #endif /* __NTT_NTT_H__ */
