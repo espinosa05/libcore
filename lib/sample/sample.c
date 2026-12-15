@@ -43,6 +43,7 @@ static struct wm_window_info *window_settings_on_attach(BeEngine *be)
     info->height    = 720;
     info->x_pos     = X_POS_CENTERED;
     info->y_pos     = Y_POS_CENTERED;
+    info->hide      = FALSE;
     info->force_size = TRUE;
 
     return info;
@@ -81,7 +82,7 @@ enum entity_ids {
     ENTITY_ID_BLOCK,
 };
 
-#define MAX_CMP_ID USZ(4096)
+#define MAX_CMP_ID USZ(10*1024)
 static void *be_sample_on_attach(BeEngine *be)
 {
     BeLayer *core_layer = be_get_layer_by_name(be, "be_core");
@@ -89,24 +90,21 @@ static void *be_sample_on_attach(BeEngine *be)
 
     BeComponentDescription cmp_descs[] = {
         BE_CMP_DESC_INIT(CMP_ID_DIR, Vec3f, MAX_CMP_ID),
-        BE_CMP_DESC_INIT(CMP_ID_ACC, f32,   MAX_CMP_ID),
+        BE_CMP_DESC_INIT(CMP_ID_ACC, Vec3f, MAX_CMP_ID),
         BE_CMP_DESC_INIT(CMP_ID_POS, Vec3f, MAX_CMP_ID),
-        BE_CMP_DESC_INIT(CMP_ID_ROT, Vec3f, MAX_CMP_ID),
-        BE_CMP_DESC_INIT(CMP_ID_INR, f32,   MAX_CMP_ID),
-        BE_CMP_DESC_INIT(CMP_ID_MSH, f32,   MAX_CMP_ID),
     };
 
-#if 0
     BeEntityDescription entity_descs[] = {
-        /* positional and physics entities */
-        BE_ENTITY_DESC_INIT(ENTITY_ID_BLOCK, BE_SYSTEM_DESC(block), BE_CMP_IDS(CMP_ID_ACC, CMP_ID_DIR, CMP_ID_POS, CMP_ID_ROT)),
+        BE_ENTITY_DESC_INIT(ENTITY_ID_BLOCK, BE_SYSTEM_DESC(block), BE_CMP_IDS(CMP_ID_POS)),
     };
-#endif
 
     for (usz i = 0; i < ARRAY_SIZE(cmp_descs); ++i) {
         be_core_add_component_type(be, core, cmp_descs[i]);
     }
 
+    for (usz i = 0; i < ARRAY_SIZE(entity_descs); ++i) {
+
+    }
 
     return NULL;
 }

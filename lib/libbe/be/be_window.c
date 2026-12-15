@@ -20,7 +20,6 @@ BeWindow *be_window_on_attach(BeEngine *be)
 
     struct wm_window_info window_info = *(struct wm_window_info *)wi_layer->context;
     WM_CALL(wm_window_create(&window->wm, &window->main_window, window_info));
-    wm_window_show(&window->wm, &window->main_window);
 
     be_detach_layer_by_name(be, "window_settings");
 

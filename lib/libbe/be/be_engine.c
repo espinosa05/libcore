@@ -390,7 +390,8 @@ static void cleanup_layers(BeEngine *be)
     INFO_LOG("cleaning up layers("USZ_FMT")", be->layers.count);
     BeLayers layers = be->layers;
     for (EACH_BE_LAYER(layer, layers)) {
-        layer->on_detach(be, layer->context);
+        if (layer->on_detach)
+            layer->on_detach(be, layer->context);
     }
 }
 
